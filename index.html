@@ -14,6 +14,8 @@
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="https://1k0ha.github.io/Links/">
 <script>(()=>{let p;try{p=localStorage.getItem('1k0ha.theme')}catch(e){}document.documentElement.dataset.theme=['light','dark'].includes(p)?p:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})()</script>
+<script>document.documentElement.classList.add('liquid-motion');</script>
+<link rel="preload" as="image" href="assets/images/image-001.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
 :root{color-scheme:only dark;--bg:#141518;--surface:#202226;--raised:#2D3035;--text:#F5F5F7;--muted:#989CA5;--accent:#EC551C;--soft:#FF8B55;--ink:#141518;--line:rgba(255,255,255,.10);--glass:rgba(32,34,38,.83);--shadow:0 22px 65px rgba(0,0,0,.23);--wash:rgba(236,85,28,.075);--ease:cubic-bezier(.22,1,.36,1);--font:Manrope,system-ui,-apple-system,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
@@ -93,40 +95,63 @@ body,.nav,.tile,.bank,.projectbody,.social,.toast,.footerbrand,.wordmark{color:v
 .counter-hint{color:var(--muted);font-size:.75rem;margin-top:8px}
 .counter-credit{margin-top:4px}
 
-/* SOFT LIQUID Motion System 2.0 — motion without layout shifts. */
-:root{--motion-out:cubic-bezier(.16,1,.3,1);--motion-spring:cubic-bezier(.2,1.35,.32,1)}
-.motion-surface{--rx:0deg;--ry:0deg;--lift:0px;--shine-x:0px;--shine-y:0px;position:relative;isolation:isolate;transform:perspective(1000px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .48s var(--motion-out),border-color .28s}
-.motion-surface::before{content:"";position:absolute;z-index:3;left:0;top:0;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),transparent 69%);pointer-events:none;opacity:0;transform:translate3d(var(--shine-x),var(--shine-y),0);transition:opacity .36s}
-:root[data-theme=light] .motion-surface::before{background:radial-gradient(circle,rgba(236,85,28,.10),transparent 69%)}
-.motion-surface.motion-hot::before{opacity:1}
-.motion-surface.motion-hot{transition:transform .17s ease-out,border-color .28s}
-.motion-surface:focus-within{border-color:var(--accent)}
-.art.motion-surface,.project.motion-surface,.social.motion-surface{overflow:hidden}
-.asset.ready img{transform:translate3d(0,var(--image-y,0px),0) scale(var(--image-scale,1));transform-origin:center;transition:opacity .7s var(--ease),transform .4s var(--motion-out)}
-.motion-parallax.ready img{--image-scale:1.065}
-.asset.motion-parallax{--image-y:0px}
-.section-head h2{transform-origin:left center}
-.primary{transition:transform .5s var(--motion-spring),box-shadow .5s var(--motion-out)}
-.primary::after{transition:transform 1.05s var(--motion-out)}
-.primary:hover{box-shadow:0 16px 38px rgba(236,85,28,.24)}
-.social .brandicon,.social .socialtext,.social .arrow,.primary>span,.project-link .arrow{transition:transform .48s var(--motion-spring)}
-.segment-thumb{transition:transform .62s cubic-bezier(.22,1.16,.32,1)}
-.copy,.counter-retry,.project-link{transition:transform .42s var(--motion-spring),border-color .25s}
-@media(hover:hover) and (pointer:fine){
- .primary:hover{transform:translateY(-3px) scale(1.012)}
- .primary:hover>span:first-child{transform:translateX(4px)}
- .social.motion-hot .brandicon{transform:translateY(-3px) scale(1.1) rotate(-6deg)}
- .social.motion-hot .socialtext{transform:translateX(4px)}
- .social.motion-hot .arrow{transform:translate(4px,-4px) scale(1.12)}
- .project-link:hover,.copy:hover,.counter-retry:hover{transform:translateY(-2px)}
+/* SOFT LIQUID — first-paint choreography; independent interaction layers. */
+:root{--liquid-ease:cubic-bezier(.19,1,.22,1);--liquid-hover:cubic-bezier(.2,.75,.25,1)}
+@keyframes liquid-nav{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
+@keyframes liquid-rise{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:none}}
+@keyframes liquid-title{from{opacity:0;transform:translateY(34px) scale(.965);clip-path:inset(0 0 80% 0)}to{opacity:1;transform:none;clip-path:inset(0 -5% -15% -5%)}}
+@keyframes liquid-art{from{opacity:0;transform:translateY(20px) scale(.975);clip-path:inset(7% 8% 7% 8% round 38px)}to{opacity:1;transform:none;clip-path:inset(0 round 0px)}}
+@keyframes liquid-lens{from{transform:scale(1.075)}to{transform:none}}
+@keyframes liquid-sweep{0%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@keyframes liquid-project{from{opacity:0;transform:translateY(28px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes liquid-social{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes liquid-compact-title{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes liquid-compact-art{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+/* All entrance animations are declared before body paint. No script hides an already visible hero. */
+@media(prefers-reduced-motion:no-preference){
+ html.liquid-motion .nav{animation:liquid-nav 680ms var(--liquid-ease) 0ms backwards}
+ html.liquid-motion .intro .eyebrow{animation:liquid-rise 580ms var(--liquid-ease) 35ms backwards}
+ html.liquid-motion #hero-title{transform-origin:left bottom;animation:liquid-title 900ms var(--liquid-ease) 70ms backwards}
+ html.liquid-motion .intro .bio{animation:liquid-rise 680ms var(--liquid-ease) 145ms backwards}
+ html.liquid-motion .support-title{animation:liquid-rise 560ms var(--liquid-ease) 155ms backwards}
+ html.liquid-motion .primary{animation:liquid-rise 720ms var(--liquid-ease) 190ms backwards}
+ html.liquid-motion .bank{animation:liquid-rise 720ms var(--liquid-ease) 255ms backwards}
+ html.liquid-motion .art{animation:liquid-art 1100ms var(--liquid-ease) 85ms backwards}
+ .asset[data-asset="001"].ready img{animation:liquid-lens 1250ms var(--liquid-ease) backwards}
+ html.liquid-motion .primary::after{animation:liquid-sweep 1050ms var(--liquid-hover) 500ms backwards}
+ .liquid-pending{opacity:0;transform:translateY(22px)}
+ .liquid-entering{animation:liquid-rise 660ms var(--liquid-ease) var(--enter-delay,0ms) backwards}
+ .project.liquid-entering{animation-name:liquid-project;animation-duration:850ms}
+ .social.liquid-entering{animation-name:liquid-social;animation-duration:680ms}
+ .liquid-pending:focus-within,.liquid-entering:focus-within{opacity:1;transform:none;animation:none}
+ .social .brandicon,.social .socialtext,.social .arrow,.primary>span,.project-link .arrow{transition:transform .36s var(--liquid-hover)}
+ .asset img{transition:opacity .48s var(--liquid-hover)}
+ .segment-thumb{transition:transform .46s var(--liquid-ease)}
+ .primary,.social,.project-link,.copy,.counter-retry{transition:transform .32s var(--liquid-hover),border-color .25s}
+ @media(hover:hover) and (pointer:fine){
+  .social:not(.liquid-pending):not(.liquid-entering):hover{transform:translateY(-3px)}
+  .social:hover .brandicon{transform:translateY(-2px) rotate(-5deg) scale(1.06)}
+  .social:hover .socialtext{transform:translateX(2px)}
+  .social:hover .arrow,.project-link:hover .arrow{transform:translate(3px,-3px)}
+  html:not(.liquid-motion) .primary:hover{transform:translateY(-3px)}
+  .primary:hover>span:first-child{transform:translateX(3px)}
+ }
+ @media(max-width:690px),(pointer:coarse){
+  html.liquid-motion #hero-title{animation:liquid-compact-title 720ms var(--liquid-ease) 50ms backwards}
+  html.liquid-motion .art{animation:liquid-compact-art 880ms var(--liquid-ease) 95ms backwards}
+  html.liquid-motion .bank{animation-delay:180ms}
+  html.liquid-motion .primary{animation-delay:135ms}
+  html.liquid-motion .intro .bio{animation-delay:95ms}
+  html.liquid-motion .support-title{animation-delay:110ms}
+  .asset[data-asset="001"].ready img{animation-duration:900ms}
+  .liquid-entering,.project.liquid-entering,.social.liquid-entering{animation:liquid-compact-art 560ms var(--liquid-ease) var(--enter-delay,0ms) backwards}
+ }
 }
-@media(pointer:coarse){
- .primary:active,.copy:active,.project-link:active,.social:active,.counter-retry:active{transform:scale(.96)}
-}
-@media(prefers-reduced-motion:reduce){
- .motion-surface,.motion-surface .asset img,.motion-parallax.ready img,.social .brandicon,.social .socialtext,.social .arrow,.primary>span,.project-link .arrow{transform:none!important;transition:none!important}
- .motion-surface::before{display:none}
-}
+/* Do not fade through the previous theme; do not animate or transform a counter frame/ancestor. */
+html.liquid-motion .nav,html.liquid-motion .primary,html.liquid-motion .bank,html.liquid-motion .art,.liquid-pending,.liquid-entering{transition:none}
+html.liquid-motion .asset:not(.ready) code,html.liquid-motion .asset:not(.ready) small{visibility:hidden}
+.asset.failed code,.asset.failed small{visibility:visible!important}
+@media(prefers-reduced-motion:reduce){.liquid-pending,.liquid-entering{opacity:1!important;transform:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -173,7 +198,7 @@ if(!messages[lang])lang=(navigator.languages||[navigator.language]).map(s=>Strin
 if(!["dark","light"].includes(theme)){theme=null;try{localStorage.removeItem("1k0ha.theme")}catch{}}
 function syncSegments(id,value){const group=document.getElementById(id);const inputs=Array.from(group.querySelectorAll("input[type=radio]"));const index=inputs.findIndex(el=>el.value===value);if(index<0)return;inputs[index].checked=true;group.querySelector(".segment-track").style.setProperty("--position",index);}
 function drawCard(){ $("#digits").textContent=shown?formatted:masked;$("#show").textContent=messages[lang][shown?"hide":"show"];$("#show").setAttribute("aria-expanded",String(shown));}
-function setLanguage(next,animate=false){if(!messages[next])return;lang=next;root.lang=lang;syncSegments("lang",lang);const m=messages[lang];document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(m[k])el.textContent=m[k]});document.querySelectorAll("[data-title-i]").forEach(el=>{const k=el.dataset.titleI;if(m[k])el.title=m[k]});document.querySelectorAll("[data-label-i]").forEach(el=>{const k=el.dataset.labelI;if(m[k]){el.title=m[k];el.setAttribute("aria-label",m[k]);}});drawCard();$("#bankstatus").textContent=statusKey?m[statusKey]:"";$("#toast").classList.remove("on");document.title=m.title;for(const selector of ['meta[name="description"]','meta[property="og:description"]'])$(selector).content=m.description;put("lang",lang);if(animate&&!reduce.matches)document.querySelectorAll(".intro .bio,.section-head h2,.section-head p").forEach(el=>{if(typeof el.animate==="function")el.animate([{opacity:.72,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:300,easing:"cubic-bezier(.16,1,.3,1)"});});}
+function setLanguage(next,animate=false){if(!messages[next])return;lang=next;root.lang=lang;syncSegments("lang",lang);const m=messages[lang];document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(m[k])el.textContent=m[k]});document.querySelectorAll("[data-title-i]").forEach(el=>{const k=el.dataset.titleI;if(m[k])el.title=m[k]});document.querySelectorAll("[data-label-i]").forEach(el=>{const k=el.dataset.labelI;if(m[k]){el.title=m[k];el.setAttribute("aria-label",m[k]);}});drawCard();$("#bankstatus").textContent=statusKey?m[statusKey]:"";$("#toast").classList.remove("on");document.title=m.title;for(const selector of ['meta[name="description"]','meta[property="og:description"]'])$(selector).content=m.description;put("lang",lang);}
 function setTheme(next,manual=false){if(!["dark","light"].includes(next))return;if(manual){theme=next;put("theme",next);}root.dataset.theme=next;syncSegments("theme",next);$('meta[name="theme-color"]').content=next==="light"?"#F5F5F7":"#141518";}
 function notify(key){clearTimeout(toastTimer);const toast=$("#toast");toast.textContent=messages[lang][key];toast.classList.add("on");toastTimer=setTimeout(()=>toast.classList.remove("on"),2600);}
 function fallbackCopy(){const el=document.createElement("textarea");el.value=card;el.setAttribute("readonly","");el.style.cssText="position:fixed;left:-9999px;top:0;opacity:0";document.body.append(el);el.select();el.setSelectionRange(0,card.length);let ok=false;try{ok=document.execCommand("copy")}catch{}el.remove();return ok;}
@@ -183,93 +208,44 @@ $("#lang").addEventListener("change",e=>{if(e.target.matches("input[type=radio]"
 setLanguage(lang);setTheme(theme||(scheme.matches?"light":"dark"));$("#year").textContent=String(new Date().getFullYear());
 // Enable each artwork by assigning its relative URL here after uploading it.
 const assets={"001":"assets/images/image-001.webp","002":"assets/images/image-002.webp"};
-document.querySelectorAll("[data-asset]").forEach(el=>{const src=assets[el.dataset.asset];if(!src)return;const img=new Image();img.alt="";img.decoding="async";img.loading=el.dataset.asset==="001"?"eager":"lazy";img.width=1600;img.height=900;if(el.dataset.asset==="001")img.fetchPriority="high";img.onload=()=>el.classList.add("ready");img.onerror=()=>img.remove();el.append(img);img.src=src;});
+document.querySelectorAll("[data-asset]").forEach(el=>{const src=assets[el.dataset.asset];if(!src)return;const img=new Image();img.alt="";img.decoding="async";img.loading=el.dataset.asset==="001"?"eager":"lazy";img.width=1600;img.height=900;if(el.dataset.asset==="001")img.fetchPriority="high";img.onload=()=>el.classList.add("ready");img.onerror=()=>{el.classList.add("failed");img.remove();};el.append(img);img.src=src;});
 
-// Motion engine: one-shot choreography, independent image parallax, bounded interactions.
-const motionPointer=matchMedia("(hover:hover) and (pointer:fine)");
-const motionCompact=matchMedia("(max-width:690px), (pointer:coarse)");
-const motionSaveData=Boolean(navigator.connection&&navigator.connection.saveData);
-const motionAllowed=()=>!reduce.matches;
-const motionEase="cubic-bezier(.16,1,.3,1)";
-const motionActive=new Map();
-function motionPlay(el,frames,options){
- if(!motionAllowed()||typeof el.animate!=="function")return;
- const previous=motionActive.get(el);if(previous)previous.cancel();
- const animation=el.animate(frames,{fill:"backwards",...options});
- motionActive.set(el,animation);
- const clear=()=>{if(motionActive.get(el)===animation)motionActive.delete(el);};
- animation.addEventListener("finish",clear,{once:true});animation.addEventListener("cancel",clear,{once:true});
-}
-const entrance={
- nav:{duration:710,from:"translateY(-22px) scale(.97)",mid:"translateY(2px) scale(1.003)"},
- title:{duration:920,from:"perspective(700px) translateY(36px) rotateX(-22deg) scale(.94)",mid:"translateY(-3px) scale(1.012)"},
- detail:{duration:620,from:"translateY(17px)",mid:"translateY(-2px)"},
- donation:{duration:800,from:"perspective(800px) translateY(34px) rotateX(-13deg) scale(.95)",mid:"translateY(-4px) scale(1.012)"},
- bank:{duration:840,from:"perspective(800px) translateY(30px) rotateX(-10deg) scale(.97)",mid:"translateY(-3px) scale(1.007)"},
- art:{duration:1150,from:"perspective(1000px) translate3d(24px,42px,-55px) rotateY(-12deg) rotateX(7deg) scale(.91)",mid:"translateY(-5px) rotateY(1deg) scale(1.008)"},
- project:{duration:1050,from:"perspective(1100px) translate3d(0,55px,-35px) rotateX(12deg) scale(.95)",mid:"translateY(-4px) scale(1.008)"},
- heading:{duration:740,from:"translate3d(-22px,13px,0) scale(.97)",mid:"translateX(2px)"},
- social:{duration:760,from:"perspective(800px) translateY(30px) rotateX(-14deg) scale(.94)",mid:"translateY(-3px) scale(1.012)"},
- footer:{duration:660,from:"translateY(16px)",mid:"translateY(-1px)"}
-};
-function revealMotion(el,kind,delay=0){
- const e=entrance[kind]||entrance.detail,compact=motionCompact.matches;
- const from=compact?"translateY("+((kind==="title"||kind==="art"||kind==="project")?25:14)+"px) scale(.985)":e.from;
- const mid=compact?"translateY(-2px)":e.mid;
- // Never conceal controls or text completely, even during entry.
- motionPlay(el,[{opacity:kind==="art"?.35:.62,transform:from,offset:0,easing:motionEase},{opacity:1,transform:mid,offset:.76,easing:"cubic-bezier(.25,.7,.35,1)"},{opacity:1,transform:"none",offset:1}],{duration:compact?Math.min(e.duration,700):e.duration,delay:compact?Math.min(delay,100):delay});
-}
-function initialMotion(){
- const initial=[[".nav","nav",0],[".intro .eyebrow","detail",40],["#hero-title","title",70],[".intro .bio","detail",130],[".support-title","detail",155],[".primary","donation",170],[".bank","bank",230]];
- initial.forEach(([selector,kind,delay])=>{const el=document.querySelector(selector);if(el)revealMotion(el,kind,delay);});
-}
-if(motionAllowed()){
- initialMotion();
- const targets=new Map();
- const add=(selector,kind)=>document.querySelectorAll(selector).forEach((el,i)=>targets.set(el,{kind,delay:kind==="social"?(i%3)*65:0}));
- add(".art","art");add(".section-head h2","heading");add(".section-head p","detail");add(".project","project");add(".social","social");add("footer","footer");
- // Iframes and their ancestors are deliberately excluded; only their section title animates.
- if("IntersectionObserver" in window){
-  const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(!entry.isIntersecting)return;observer.unobserve(entry.target);const meta=targets.get(entry.target);if(meta)revealMotion(entry.target,meta.kind,meta.delay);});},{rootMargin:"0px 0px -20% 0px",threshold:.01});
-  targets.forEach((_,el)=>observer.observe(el));
- }else{targets.forEach((meta,el)=>revealMotion(el,meta.kind,meta.delay));}
-}
 document.querySelectorAll(".counter-retry").forEach(button=>button.addEventListener("click",()=>{const frame=button.closest(".counter").querySelector("iframe");const url=frame.getAttribute("src");frame.src=url;}));
-
-// Pointer depth: no infinite loop, no transforms applied to embedded counters.
-const motionSurfaces=Array.from(document.querySelectorAll(".art,.project,.social"));
-motionSurfaces.forEach(el=>{
- el.classList.add("motion-surface");
- let frame=0,rect=null,last=null;
- const reset=()=>{cancelAnimationFrame(frame);frame=0;rect=null;last=null;el.classList.remove("motion-hot");["--rx","--ry","--lift","--shine-x","--shine-y"].forEach(k=>el.style.removeProperty(k));};
- el.addEventListener("pointerenter",e=>{if(!motionAllowed()||!motionPointer.matches||e.pointerType!=="mouse")return;rect=el.getBoundingClientRect();});
- el.addEventListener("pointermove",e=>{
-  if(!motionAllowed()||!motionPointer.matches||e.pointerType!=="mouse"||motionActive.has(el))return;
-  if(!rect)rect=el.getBoundingClientRect();last={x:e.clientX,y:e.clientY};if(frame)return;
-  frame=requestAnimationFrame(()=>{frame=0;if(!rect||!last)return;const x=Math.max(0,Math.min(1,(last.x-rect.left)/Math.max(1,rect.width))),y=Math.max(0,Math.min(1,(last.y-rect.top)/Math.max(1,rect.height)));const strength=el.classList.contains("social")?8:5;el.classList.add("motion-hot");el.style.setProperty("--rx",((.5-y)*strength)+"deg");el.style.setProperty("--ry",((x-.5)*strength)+"deg");el.style.setProperty("--lift","-3px");el.style.setProperty("--shine-x",(x*rect.width-110)+"px");el.style.setProperty("--shine-y",(y*rect.height-110)+"px");});
- });
- el.addEventListener("pointerleave",reset);el.addEventListener("pointercancel",reset);el.addEventListener("focusout",reset);
- window.addEventListener("resize",reset,{passive:true});
- document.addEventListener("visibilitychange",()=>{if(document.hidden)reset();});
- if(reduce.addEventListener)reduce.addEventListener("change",reset);else if(reduce.addListener)reduce.addListener(reset);
-});
-// Scroll-linked image depth. Read all positions before writing; at most one update per frame.
-const parallaxAssets=Array.from(document.querySelectorAll(".art .asset,.project .asset"));
-let parallaxFrame=0;
-function updateParallax(){
- parallaxFrame=0;
- if(!motionAllowed()||motionSaveData||document.hidden){parallaxAssets.forEach(el=>{el.classList.remove("motion-parallax");el.style.removeProperty("--image-y");});return;}
- const viewport=window.innerHeight||document.documentElement.clientHeight;
- const values=parallaxAssets.map(el=>{const r=el.getBoundingClientRect();return {el,visible:r.bottom>0&&r.top<viewport,shift:Math.max(-1,Math.min(1,(viewport/2-(r.top+r.height/2))/(viewport/2+r.height/2)))*Math.min(14,r.height*.025)*(motionCompact.matches?.65:1)};});
- values.forEach(({el,visible,shift})=>{el.classList.add("motion-parallax");if(visible)el.style.setProperty("--image-y",shift.toFixed(2)+"px");});
+// Entrances are CSS-driven. Scroll reveals are armed only outside the visible area.
+const liquidRoot=document.documentElement;
+const liquidReduced=matchMedia("(prefers-reduced-motion: reduce)");
+const liquidMobile=matchMedia("(max-width:690px), (pointer:coarse)");
+const liquidTargets=new Set();
+let liquidObserver=null;
+const liquidClean=el=>{el.classList.remove("liquid-pending","liquid-entering");el.style.removeProperty("--enter-delay");liquidTargets.delete(el);if(liquidObserver)liquidObserver.unobserve(el);};
+function liquidReveal(el,instant=false){
+ if(!el.classList.contains("liquid-pending"))return;
+ if(instant||liquidReduced.matches){liquidClean(el);return;}
+ el.classList.remove("liquid-pending");el.classList.add("liquid-entering");
+ if(liquidObserver)liquidObserver.unobserve(el);
+ const done=e=>{if(e.target===el){el.removeEventListener("animationend",done);el.removeEventListener("animationcancel",done);liquidClean(el);}};
+ el.addEventListener("animationend",done);el.addEventListener("animationcancel",done);
+ // Even if animation events are unavailable, the element cannot stay hidden.
+ setTimeout(()=>{el.removeEventListener("animationend",done);el.removeEventListener("animationcancel",done);liquidClean(el);},1200);
 }
-function requestParallax(){if(!parallaxFrame)parallaxFrame=requestAnimationFrame(updateParallax);}
-window.addEventListener("scroll",requestParallax,{passive:true});window.addEventListener("resize",requestParallax,{passive:true});document.addEventListener("visibilitychange",requestParallax);
-function onMotionPreference(){if(reduce.matches){motionActive.forEach(a=>a.cancel());motionActive.clear();}requestParallax();}
-if(reduce.addEventListener)reduce.addEventListener("change",onMotionPreference);else if(reduce.addListener)reduce.addListener(onMotionPreference);
-requestParallax();
-// Brief interaction feedback on native controls; never animate the full page or an iframe.
-document.querySelectorAll(".copy,.quiet,.counter-retry,.segment-label").forEach(el=>el.addEventListener("click",()=>{motionPlay(el,[{transform:"scale(.94)"},{transform:"scale(1.035)",offset:.68},{transform:"none"}],{duration:360,easing:motionEase});}));
+function liquidStop(){if(liquidObserver)liquidObserver.disconnect();Array.from(liquidTargets).forEach(liquidClean);liquidRoot.classList.remove("liquid-motion");}
+// Remove the startup class only after all first-paint effects have finished.
+setTimeout(()=>liquidRoot.classList.remove("liquid-motion"),1700);
+if(!liquidReduced.matches&&"IntersectionObserver" in window){
+ liquidObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting)liquidReveal(entry.target);});},{rootMargin:"0px 0px 100px 0px",threshold:0});
+ const candidates=Array.from(document.querySelectorAll(".section-head h2,.section-head p,.project,.social,footer"));
+ const viewport=window.innerHeight||liquidRoot.clientHeight;
+ // Batch geometry reads, then writes, before observing. Never reset a visible element.
+ const pending=candidates.filter(el=>el.getBoundingClientRect().top>viewport+105);
+ pending.forEach((el,i)=>{el.style.setProperty("--enter-delay",el.classList.contains("social")&&!liquidMobile.matches?((i%3)*45)+"ms":"0ms");el.classList.add("liquid-pending");liquidTargets.add(el);liquidObserver.observe(el);});
+ document.addEventListener("focusin",e=>{for(const el of liquidTargets)if(el.contains(e.target))liquidReveal(el,true);});
+ window.addEventListener("pageshow",e=>{if(e.persisted)liquidStop();});
+ // Fast scrolling, viewport changes and unusual observer implementations: visible pending content is revealed through the same one-shot path.
+ let recoveryFrame=0;
+ const recover=()=>{if(recoveryFrame)return;recoveryFrame=requestAnimationFrame(()=>{recoveryFrame=0;const viewport=window.innerHeight||liquidRoot.clientHeight;const visible=Array.from(liquidTargets).filter(el=>{if(!el.classList.contains("liquid-pending"))return false;const r=el.getBoundingClientRect();return r.top<viewport&&r.bottom>0;});visible.forEach(el=>liquidReveal(el));});};
+ window.addEventListener("scroll",recover,{passive:true});window.addEventListener("resize",recover,{passive:true});
+ if(liquidReduced.addEventListener)liquidReduced.addEventListener("change",()=>{if(liquidReduced.matches)liquidStop();});else if(liquidReduced.addListener)liquidReduced.addListener(()=>{if(liquidReduced.matches)liquidStop();});
+}
 </script>
 </body>
 </html>
