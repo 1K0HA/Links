@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="https://1k0ha.github.io/Links/">
 <script>(()=>{let p;try{p=localStorage.getItem('1k0ha.theme')}catch(e){}document.documentElement.dataset.theme=['light','dark'].includes(p)?p:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})()</script>
-<script>document.documentElement.classList.add('liquid-motion');</script>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('liquid-motion');window.__liquidBootTimer=setTimeout(()=>document.documentElement.classList.remove('liquid-motion'),4000);}</script>
 <link rel="preload" as="image" href="assets/images/image-001.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
@@ -95,63 +95,53 @@ body,.nav,.tile,.bank,.projectbody,.social,.toast,.footerbrand,.wordmark{color:v
 .counter-hint{color:var(--muted);font-size:.75rem;margin-top:8px}
 .counter-credit{margin-top:4px}
 
-/* SOFT LIQUID — first-paint choreography; independent interaction layers. */
-:root{--liquid-ease:cubic-bezier(.19,1,.22,1);--liquid-hover:cubic-bezier(.2,.75,.25,1)}
-@keyframes liquid-nav{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
-@keyframes liquid-rise{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:none}}
-@keyframes liquid-title{from{opacity:0;transform:translateY(34px) scale(.965);clip-path:inset(0 0 80% 0)}to{opacity:1;transform:none;clip-path:inset(0 -5% -15% -5%)}}
-@keyframes liquid-art{from{opacity:0;transform:translateY(20px) scale(.975);clip-path:inset(7% 8% 7% 8% round 38px)}to{opacity:1;transform:none;clip-path:inset(0 round 0px)}}
-@keyframes liquid-lens{from{transform:scale(1.075)}to{transform:none}}
-@keyframes liquid-sweep{0%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
-@keyframes liquid-project{from{opacity:0;transform:translateY(28px) scale(.985)}to{opacity:1;transform:none}}
-@keyframes liquid-social{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
-@keyframes liquid-compact-title{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@keyframes liquid-compact-art{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
-/* All entrance animations are declared before body paint. No script hides an already visible hero. */
+/* SOFT LIQUID 2.2: first-paint gate, 75% viewport line, one-shot slides. */
+:root{--liquid-ease:cubic-bezier(.22,1,.36,1);--liquid-hover:cubic-bezier(.2,.75,.25,1)}
+@keyframes liquid-down{from{opacity:0;transform:translate3d(0,-22px,0)}to{opacity:1;transform:none}}
+@keyframes liquid-up{from{opacity:0;transform:translate3d(0,var(--liquid-distance,42px),0)}to{opacity:1;transform:none}}
+@keyframes liquid-left{from{opacity:0;transform:translate3d(calc(-1 * var(--liquid-distance,42px)),0,0)}to{opacity:1;transform:none}}
+@keyframes liquid-right{from{opacity:0;transform:translate3d(var(--liquid-distance,42px),0,0)}to{opacity:1;transform:none}}
+@keyframes liquid-title{from{opacity:0;transform:translate3d(0,32px,0);clip-path:inset(100% -4% -15% -4%)}to{opacity:1;transform:none;clip-path:inset(0 -4% -15% -4%)}}
+@keyframes liquid-art{from{opacity:0;transform:translate3d(var(--liquid-distance,42px),0,0);clip-path:inset(0 100% 0 0 round 24px)}to{opacity:1;transform:none;clip-path:inset(0 round 0px)}}
+@keyframes liquid-project{from{opacity:0;transform:translate3d(0,var(--liquid-distance,42px),0) scale(.98)}to{opacity:1;transform:none}}
+@keyframes liquid-sweep{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
 @media(prefers-reduced-motion:no-preference){
- html.liquid-motion .nav{animation:liquid-nav 680ms var(--liquid-ease) 0ms backwards}
- html.liquid-motion .intro .eyebrow{animation:liquid-rise 580ms var(--liquid-ease) 35ms backwards}
- html.liquid-motion #hero-title{transform-origin:left bottom;animation:liquid-title 900ms var(--liquid-ease) 70ms backwards}
- html.liquid-motion .intro .bio{animation:liquid-rise 680ms var(--liquid-ease) 145ms backwards}
- html.liquid-motion .support-title{animation:liquid-rise 560ms var(--liquid-ease) 155ms backwards}
- html.liquid-motion .primary{animation:liquid-rise 720ms var(--liquid-ease) 190ms backwards}
- html.liquid-motion .bank{animation:liquid-rise 720ms var(--liquid-ease) 255ms backwards}
- html.liquid-motion .art{animation:liquid-art 1100ms var(--liquid-ease) 85ms backwards}
- .asset[data-asset="001"].ready img{animation:liquid-lens 1250ms var(--liquid-ease) backwards}
- html.liquid-motion .primary::after{animation:liquid-sweep 1050ms var(--liquid-hover) 500ms backwards}
- .liquid-pending{opacity:0;transform:translateY(22px)}
- .liquid-entering{animation:liquid-rise 660ms var(--liquid-ease) var(--enter-delay,0ms) backwards}
- .project.liquid-entering{animation-name:liquid-project;animation-duration:850ms}
- .social.liquid-entering{animation-name:liquid-social;animation-duration:680ms}
- .liquid-pending:focus-within,.liquid-entering:focus-within{opacity:1;transform:none;animation:none}
+ /* Gate is in the head before first paint; pending geometry stays in normal flow. */
+ html.liquid-motion :is(.nav,.intro .eyebrow,#hero-title,.intro .bio,.support-title,.primary,.bank,.art,.section-head h2,.section-head p,.project,.counter,.counter-hint,.counter-credit,.social,footer):not(.liquid-entering):not(.liquid-done){opacity:0;pointer-events:none;transition:none!important}
+ html.liquid-motion .liquid-entering{--liquid-distance:42px;animation:var(--liquid-name,liquid-up) var(--liquid-duration,780ms) var(--liquid-ease) var(--enter-delay,0ms) backwards;transition:none!important}
+ .liquid-entering.liquid-kind-nav{--liquid-name:liquid-down;--liquid-duration:680ms}
+ .liquid-entering.liquid-kind-title{--liquid-name:liquid-title;--liquid-duration:950ms}
+ .liquid-entering.liquid-kind-left{--liquid-name:liquid-left;--liquid-duration:770ms}
+ .liquid-entering.liquid-kind-right{--liquid-name:liquid-right;--liquid-duration:770ms}
+ .liquid-entering.liquid-kind-art{--liquid-name:liquid-art;--liquid-duration:1050ms}
+ .liquid-entering.liquid-kind-project{--liquid-name:liquid-project;--liquid-duration:900ms}
+ /* The iframe and its ancestors never receive motion transforms or animation. */
+ html.liquid-motion .counter.liquid-entering{animation:none!important;transform:none!important;opacity:1}
+ .counter.liquid-entering .counter-heading,.counter.liquid-entering .counter-fallback{animation:liquid-up 650ms var(--liquid-ease) backwards}
+ .primary.liquid-entering::after{animation:liquid-sweep 620ms var(--liquid-hover) 120ms backwards}
+ html.liquid-motion :is(.nav,.intro .eyebrow,#hero-title,.intro .bio,.support-title,.primary,.bank,.art,.section-head h2,.section-head p,.project,.counter,.counter-hint,.counter-credit,.social,footer):focus-within{opacity:1;pointer-events:auto;animation:none;transform:none;clip-path:none}
  .social .brandicon,.social .socialtext,.social .arrow,.primary>span,.project-link .arrow{transition:transform .36s var(--liquid-hover)}
  .asset img{transition:opacity .48s var(--liquid-hover)}
  .segment-thumb{transition:transform .46s var(--liquid-ease)}
  .primary,.social,.project-link,.copy,.counter-retry{transition:transform .32s var(--liquid-hover),border-color .25s}
  @media(hover:hover) and (pointer:fine){
-  .social:not(.liquid-pending):not(.liquid-entering):hover{transform:translateY(-3px)}
+  .social.liquid-done:hover,html:not(.liquid-motion) .social:hover{transform:translateY(-3px)}
   .social:hover .brandicon{transform:translateY(-2px) rotate(-5deg) scale(1.06)}
   .social:hover .socialtext{transform:translateX(2px)}
   .social:hover .arrow,.project-link:hover .arrow{transform:translate(3px,-3px)}
-  html:not(.liquid-motion) .primary:hover{transform:translateY(-3px)}
+  .primary.liquid-done:hover,html:not(.liquid-motion) .primary:hover{transform:translateY(-3px)}
   .primary:hover>span:first-child{transform:translateX(3px)}
  }
  @media(max-width:690px),(pointer:coarse){
-  html.liquid-motion #hero-title{animation:liquid-compact-title 720ms var(--liquid-ease) 50ms backwards}
-  html.liquid-motion .art{animation:liquid-compact-art 880ms var(--liquid-ease) 95ms backwards}
-  html.liquid-motion .bank{animation-delay:180ms}
-  html.liquid-motion .primary{animation-delay:135ms}
-  html.liquid-motion .intro .bio{animation-delay:95ms}
-  html.liquid-motion .support-title{animation-delay:110ms}
-  .asset[data-asset="001"].ready img{animation-duration:900ms}
-  .liquid-entering,.project.liquid-entering,.social.liquid-entering{animation:liquid-compact-art 560ms var(--liquid-ease) var(--enter-delay,0ms) backwards}
+  html.liquid-motion .liquid-entering{--liquid-distance:24px}
+  .liquid-entering.liquid-kind-title{--liquid-duration:780ms}
+  .liquid-entering.liquid-kind-art{--liquid-duration:850ms;--liquid-distance:16px}
+  .liquid-entering.liquid-kind-project{--liquid-duration:720ms}
  }
 }
-/* Do not fade through the previous theme; do not animate or transform a counter frame/ancestor. */
-html.liquid-motion .nav,html.liquid-motion .primary,html.liquid-motion .bank,html.liquid-motion .art,.liquid-pending,.liquid-entering{transition:none}
-html.liquid-motion .asset:not(.ready) code,html.liquid-motion .asset:not(.ready) small{visibility:hidden}
-.asset.failed code,.asset.failed small{visibility:visible!important}
-@media(prefers-reduced-motion:reduce){.liquid-pending,.liquid-entering{opacity:1!important;transform:none!important;animation:none!important}}
+/* Clip animated overflow only, not document scrolling or the iframe contents. */
+@supports(overflow:clip){body{overflow-x:clip}}
+@media(prefers-reduced-motion:reduce){.liquid-entering,.counter.liquid-entering .counter-heading,.counter.liquid-entering .counter-fallback{animation:none!important;opacity:1!important;transform:none!important;clip-path:none!important}}
 </style>
 </head>
 <body>
@@ -211,41 +201,47 @@ const assets={"001":"assets/images/image-001.webp","002":"assets/images/image-00
 document.querySelectorAll("[data-asset]").forEach(el=>{const src=assets[el.dataset.asset];if(!src)return;const img=new Image();img.alt="";img.decoding="async";img.loading=el.dataset.asset==="001"?"eager":"lazy";img.width=1600;img.height=900;if(el.dataset.asset==="001")img.fetchPriority="high";img.onload=()=>el.classList.add("ready");img.onerror=()=>{el.classList.add("failed");img.remove();};el.append(img);img.src=src;});
 
 document.querySelectorAll(".counter-retry").forEach(button=>button.addEventListener("click",()=>{const frame=button.closest(".counter").querySelector("iframe");const url=frame.getAttribute("src");frame.src=url;}));
-// Entrances are CSS-driven. Scroll reveals are armed only outside the visible area.
-const liquidRoot=document.documentElement;
-const liquidReduced=matchMedia("(prefers-reduced-motion: reduce)");
-const liquidMobile=matchMedia("(max-width:690px), (pointer:coarse)");
-const liquidTargets=new Set();
-let liquidObserver=null;
-const liquidClean=el=>{el.classList.remove("liquid-pending","liquid-entering");el.style.removeProperty("--enter-delay");liquidTargets.delete(el);if(liquidObserver)liquidObserver.unobserve(el);};
-function liquidReveal(el,instant=false){
- if(!el.classList.contains("liquid-pending"))return;
- if(instant||liquidReduced.matches){liquidClean(el);return;}
- el.classList.remove("liquid-pending");el.classList.add("liquid-entering");
- if(liquidObserver)liquidObserver.unobserve(el);
- const done=e=>{if(e.target===el){el.removeEventListener("animationend",done);el.removeEventListener("animationcancel",done);liquidClean(el);}};
- el.addEventListener("animationend",done);el.addEventListener("animationcancel",done);
- // Even if animation events are unavailable, the element cannot stay hidden.
- setTimeout(()=>{el.removeEventListener("animationend",done);el.removeEventListener("animationcancel",done);liquidClean(el);},1200);
-}
-function liquidStop(){if(liquidObserver)liquidObserver.disconnect();Array.from(liquidTargets).forEach(liquidClean);liquidRoot.classList.remove("liquid-motion");}
-// Remove the startup class only after all first-paint effects have finished.
-setTimeout(()=>liquidRoot.classList.remove("liquid-motion"),1700);
-if(!liquidReduced.matches&&"IntersectionObserver" in window){
- liquidObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting)liquidReveal(entry.target);});},{rootMargin:"0px 0px 100px 0px",threshold:0});
- const candidates=Array.from(document.querySelectorAll(".section-head h2,.section-head p,.project,.social,footer"));
- const viewport=window.innerHeight||liquidRoot.clientHeight;
- // Batch geometry reads, then writes, before observing. Never reset a visible element.
- const pending=candidates.filter(el=>el.getBoundingClientRect().top>viewport+105);
- pending.forEach((el,i)=>{el.style.setProperty("--enter-delay",el.classList.contains("social")&&!liquidMobile.matches?((i%3)*45)+"ms":"0ms");el.classList.add("liquid-pending");liquidTargets.add(el);liquidObserver.observe(el);});
- document.addEventListener("focusin",e=>{for(const el of liquidTargets)if(el.contains(e.target))liquidReveal(el,true);});
- window.addEventListener("pageshow",e=>{if(e.persisted)liquidStop();});
- // Fast scrolling, viewport changes and unusual observer implementations: visible pending content is revealed through the same one-shot path.
- let recoveryFrame=0;
- const recover=()=>{if(recoveryFrame)return;recoveryFrame=requestAnimationFrame(()=>{recoveryFrame=0;const viewport=window.innerHeight||liquidRoot.clientHeight;const visible=Array.from(liquidTargets).filter(el=>{if(!el.classList.contains("liquid-pending"))return false;const r=el.getBoundingClientRect();return r.top<viewport&&r.bottom>0;});visible.forEach(el=>liquidReveal(el));});};
- window.addEventListener("scroll",recover,{passive:true});window.addEventListener("resize",recover,{passive:true});
- if(liquidReduced.addEventListener)liquidReduced.addEventListener("change",()=>{if(liquidReduced.matches)liquidStop();});else if(liquidReduced.addListener)liquidReduced.addListener(()=>{if(liquidReduced.matches)liquidStop();});
-}
+// One threshold for every reveal: the top of the block crosses 75% of the viewport.
+(()=>{
+ const root=document.documentElement,reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ if(!root.classList.contains('liquid-motion')||reduced.matches){root.classList.remove('liquid-motion');clearTimeout(window.__liquidBootTimer);return;}
+ const specs=[['.nav','nav',0],['.intro .eyebrow','left',35],['#hero-title','title',75],['.intro .bio','left',120],['.support-title','up',125],['.primary','left',155],['.bank','right',205],['.art','art',90],['.section-head h2','left',0],['.section-head p','right',35],['.project','project',0],['.counter','counter',0],['.counter-hint','up',0],['.counter-credit','up',0],['.social','alternate',0],['footer','up',0]];
+ const pending=new Map(),active=new Set();let raf=0,stopped=false;
+ const finish=el=>{pending.delete(el);active.delete(el);el.classList.remove('liquid-entering');el.classList.add('liquid-done');el.style.removeProperty('--enter-delay');};
+ const stop=()=>{stopped=true;cancelAnimationFrame(raf);raf=0;pending.clear();Array.from(active).forEach(finish);root.classList.remove('liquid-motion');clearTimeout(window.__liquidBootTimer);};
+ const reveal=(el,instant=false)=>{
+  const data=pending.get(el);if(!data){if(instant&&active.has(el))finish(el);return;}
+  pending.delete(el);
+  if(instant||reduced.matches){finish(el);return;}
+  el.style.setProperty('--enter-delay',data.delay+'ms');el.classList.add('liquid-entering');active.add(el);
+  if(data.kind!=='counter'){
+   const done=e=>{if(e.target===el){el.removeEventListener('animationend',done);el.removeEventListener('animationcancel',done);finish(el);}};
+   el.addEventListener('animationend',done);el.addEventListener('animationcancel',done);
+   setTimeout(()=>{el.removeEventListener('animationend',done);el.removeEventListener('animationcancel',done);if(active.has(el))finish(el);},1500);
+  }else{setTimeout(()=>{if(active.has(el))finish(el);},720);}
+ };
+ function scan(){
+  raf=0;if(stopped)return;
+  try{
+   const height=window.innerHeight||root.clientHeight,line=height*.75;
+   const atEnd=window.scrollY>0&&window.scrollY+height>=root.scrollHeight-2;
+   const ready=[];for(const [el] of pending){const rect=el.getBoundingClientRect();if(rect.top<=line||(atEnd&&rect.top<height))ready.push([el,rect.bottom<=0]);}
+   ready.forEach(([el,instant])=>reveal(el,instant));
+  }catch(e){stop();}
+ }
+ function request(){if(!stopped&&!raf)raf=requestAnimationFrame(scan);}
+ try{
+  specs.forEach(([selector,kind,delay])=>document.querySelectorAll(selector).forEach((el,i)=>{const k=kind==='alternate'?(i%2?'right':'left'):kind;el.classList.add('liquid-kind-'+k);pending.set(el,{kind:k,delay:kind==='alternate'?(i%3)*45:delay});}));
+  window.addEventListener('scroll',request,{passive:true});window.addEventListener('resize',request,{passive:true});
+  window.addEventListener('pageshow',request);window.addEventListener('load',request,{once:true});
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',request,{passive:true});
+  if('ResizeObserver' in window){const observer=new ResizeObserver(request);observer.observe(document.body);}
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(request).catch(()=>{});
+  document.addEventListener('focusin',e=>{for(const el of [...pending.keys(),...active])if(el.contains(e.target))reveal(el,true);});
+  const changed=()=>{if(reduced.matches)stop();};if(reduced.addEventListener)reduced.addEventListener('change',changed);else if(reduced.addListener)reduced.addListener(changed);
+  scan();clearTimeout(window.__liquidBootTimer);
+ }catch(e){stop();}
+})();
 </script>
 </body>
 </html>
